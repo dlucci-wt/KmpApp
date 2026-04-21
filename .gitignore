@@ -1,0 +1,99 @@
+# ────────────────────────────────────────────────────────────────
+# macOS
+# ────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# ────────────────────────────────────────────────────────────────
+# IntelliJ IDEA / Android Studio
+# ────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# ────────────────────────────────────────────────────────────────
+# Gradle
+# ────────────────────────────────────────────────────────────────
+.gradle/
+build/
+**/build/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+local.properties
+
+# ────────────────────────────────────────────────────────────────
+# Android
+# ────────────────────────────────────────────────────────────────
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+proguard/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ────────────────────────────────────────────────────────────────
+# Kotlin / KMP
+# ────────────────────────────────────────────────────────────────
+.kotlin/
+*.klib
+shared/build/
+shared/.DS_Store
+shared/src/.DS_Store
+*.podspec.lock
+
+# ────────────────────────────────────────────────────────────────
+# Xcode
+# ────────────────────────────────────────────────────────────────
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+xcuserdata/
+DerivedData/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+*.xccheckout
+*.xcscmblueprint
+
+# ────────────────────────────────────────────────────────────────
+# CocoaPods
+# ────────────────────────────────────────────────────────────────
+Pods/
+iosApp/iosApp.xcworkspace
+
+# ────────────────────────────────────────────────────────────────
+# Swift Package Manager
+# ────────────────────────────────────────────────────────────────
+.swiftpm/
+.build/
+
+# ────────────────────────────────────────────────────────────────
+# Secrets / Environment
+# ────────────────────────────────────────────────────────────────
+local.properties
+*.env
+secrets.properties
+google-services.json
+GoogleService-Info.plist

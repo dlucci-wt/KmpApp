@@ -1,3 +1,4 @@
+project 'iosApp/iosApp.xcodeproj'
 platform :ios, '16.0'
 use_frameworks!
 
