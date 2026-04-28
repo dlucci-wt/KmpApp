@@ -47,6 +47,9 @@ kotlin {
             // Koin
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            // Kermit
+            implementation(libs.kermit)
             // Room + bundled SQLite
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)

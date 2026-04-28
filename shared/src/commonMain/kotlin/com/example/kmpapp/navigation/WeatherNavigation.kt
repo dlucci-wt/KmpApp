@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -20,11 +21,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navigation
 import com.example.kmpapp.ui.AlertsScreen
 import com.example.kmpapp.ui.HomeScreen
 import com.example.kmpapp.ui.HourlyScreen
 import com.example.kmpapp.ui.SevenDayScreen
+import com.example.kmpapp.viewmodel.WeatherViewModel
 import kotlinx.serialization.Serializable
+import org.koin.compose.viewmodel.koinViewModel
 
 private enum class WeatherRoutes(val route: String) {
     HOME("home"),
@@ -32,6 +36,21 @@ private enum class WeatherRoutes(val route: String) {
     SEVEN_DAY("7-day"),
     ALERTS("alerts")
 }
+
+@Serializable
+data object HomeScreen
+
+@Serializable
+data object HourlyScreen
+
+@Serializable
+data object SevenDayScreen
+
+@Serializable
+data object AlertsScreen
+
+@Serializable
+data object WeatherGraph
 
 @Serializable
 sealed class Destinations(val route: String) {
@@ -79,13 +98,21 @@ fun WeatherNavHost(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Destinations.HomeScreen,
+            startDestination = WeatherGraph,
             modifier = modifier.padding(innerPadding)
         ) {
-            composable<Destinations.HomeScreen> { HomeScreen() }
-            composable<Destinations.HourlyScreen> { HourlyScreen() }
-            composable<Destinations.SevenDayScreen> { SevenDayScreen() }
-            composable<Destinations.AlertsScreen> { AlertsScreen() }
+            navigation<WeatherGraph>(startDestination = HomeScreen) {
+                composable<HomeScreen> {
+                    val parentEntry = remember(it) {
+                        navController.getBackStackEntry<WeatherGraph>()
+                    }
+                    val viewModel = koinViewModel<WeatherViewModel>(viewModelStoreOwner = parentEntry)
+                    HomeScreen(viewModel)
+                }
+                composable<HourlyScreen> { HourlyScreen() }
+                composable<SevenDayScreen> { SevenDayScreen() }
+                composable<AlertsScreen> { AlertsScreen() }
+            }
         }
     }
 }
