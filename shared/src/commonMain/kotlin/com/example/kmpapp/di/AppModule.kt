@@ -12,7 +12,8 @@ import org.koin.dsl.module
 val appModule = module {
     single { createHttpClient() }
     single { WeatherRepository(get()) }
-    viewModel { WeatherViewModel(get()) }
+    viewModel { WeatherViewModel(get(), get()) }
+
 }
 
 fun  createHttpClient() = HttpClient() {

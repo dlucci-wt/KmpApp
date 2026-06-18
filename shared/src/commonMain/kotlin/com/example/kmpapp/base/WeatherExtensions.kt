@@ -1,0 +1,106 @@
+package com.example.kmpapp.base
+
+import androidx.compose.ui.graphics.Color
+import com.example.kmpapp.design.LocalWeatherColors
+import com.example.kmpapp.design.WeatherColors
+import com.example.kmpapp.models.WeatherHourly
+import com.example.kmpapp.models.WeatherHourlyModel
+import kmpapp.shared.generated.resources.Res
+import kmpapp.shared.generated.resources.clear_day
+import kmpapp.shared.generated.resources.clear_night
+import kmpapp.shared.generated.resources.drizzle
+import kmpapp.shared.generated.resources.fog
+import kmpapp.shared.generated.resources.overcast
+import kmpapp.shared.generated.resources.partly_cloudy_day
+import kmpapp.shared.generated.resources.partly_cloudy_night
+import kmpapp.shared.generated.resources.rain
+import kmpapp.shared.generated.resources.sleet
+import kmpapp.shared.generated.resources.snow
+import kmpapp.shared.generated.resources.takei
+import kmpapp.shared.generated.resources.thunderstorms
+import kmpapp.shared.generated.resources.thunderstorms_snow
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+
+fun Int.tempToF() = (this * 9 / 5) + 32
+
+fun Int.tempToC() = (this * 1.8) + 32
+
+fun Int.weatherCodeString() = when (this) {
+    0 -> "Clear sky"
+    1 -> "Mainly clear"
+    2 -> "Partly cloudy"
+    3 -> "Overcast"
+    45 -> "Fog"
+    48 -> "Depositing rime fog"
+    51 -> "Light drizzle"
+    53 -> "Moderate drizzle"
+    55 -> "Dense drizzle"
+    56 -> "Light freezing rain"
+    57 -> "Dense freezing rain"
+    61 -> "Slight rain"
+    63 -> "Moderate rain"
+    65 -> "Heavy rain"
+    66 -> "Light freezing rain"
+    67 -> "Heavy freezing rain"
+    71 -> "Slight snow fall"
+    73 -> "Moderate snow fall"
+    75 -> "Heavy snowfall"
+    77 -> "Snow grains"
+    80 -> "Light rain showers"
+    81 -> "Moderate rain showers"
+    82 -> "Violent rain showers"
+    85 -> "Slight snow showers"
+    86 -> "Heavy snow showers"
+    95 -> "Thunderstorm"
+    96 -> "Thunderstorm with slight hail"
+    99 -> "Thunderstorm with heavy hail"
+    else -> "Unknown"
+}
+
+fun Int.weatherCodeIcon(isDay: Boolean) = when (this) {
+    0 -> if (isDay) Res.drawable.clear_day else Res.drawable.clear_night
+    1, 2 -> if (isDay) Res.drawable.partly_cloudy_day else Res.drawable.partly_cloudy_night
+    3 -> Res.drawable.overcast
+    45, 48 -> Res.drawable.fog
+    51, 53, 55 -> Res.drawable.drizzle
+    56, 57 -> Res.drawable.sleet
+    61, 63, 65 -> Res.drawable.rain
+    66, 67 -> Res.drawable.sleet
+    71, 73, 75 -> Res.drawable.snow
+    77 -> Res.drawable.snow
+    80, 81, 82 -> Res.drawable.rain
+    85, 86 -> Res.drawable.snow
+    95 -> Res.drawable.thunderstorms
+    96, 99 -> Res.drawable.thunderstorms_snow
+    else -> Res.drawable.takei
+}
+
+fun Int.parseColor(colors: WeatherColors) =
+    when (this) {
+        0, 1, 2 -> "Low" to colors.success
+        3, 4, 5, 6, 7 -> "High" to colors.warnBg
+        else -> "Ext" to colors.redLt
+    }
+
+
+fun LocalDateTime.parseReadable(): String {
+    val amPm = if (hour < 12) "am" else "pm"
+    return "$time$amPm"
+}
+
+fun WeatherHourly.combine(): List<WeatherHourlyModel> {
+    val hourlyList = this.weatherCode.indices.map { i ->
+        WeatherHourlyModel(
+            time = LocalDateTime.parse(this.time[i]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).parseReadable(),
+            temperature = this.temperature[i],
+            weatherCode =  this.weatherCode[i],
+            precipitationProbability = this.precipitationProbability[i],
+            snowfall = this.snowfall[i],
+            uvIndex = this.uvIndex[i]
+        )
+    }
+    return hourlyList
+}

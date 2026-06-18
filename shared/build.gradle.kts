@@ -44,6 +44,7 @@ kotlin {
             // kotlinx
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.datetime)
             // Koin
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
@@ -57,15 +58,21 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
+            implementation(compose.materialIconsExtended)
             implementation(compose.ui)
             implementation(compose.components.resources)
             // Navigation (Google — KMP-native since 2.8)
             implementation(libs.navigation.compose)
+            // Coil
+            implementation(libs.coil.compose.core)
         }
 
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.material)
+            implementation(libs.koin.android)
+            implementation(libs.play.services.location)
+            implementation(libs.kotlinx.coroutines.play.services)
         }
 
         iosMain.dependencies {

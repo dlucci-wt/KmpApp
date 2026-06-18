@@ -11,8 +11,8 @@ fun buildWeatherTypography(inter : FontFamily) = WeatherTypography(
     temperatureDisplay = TextStyle(
         fontFamily = inter,
         fontWeight = FontWeight.ExtraBold,
-        letterSpacing = (-2.0).sp,
-        fontSize = 52.sp
+        letterSpacing = (-3.0).sp,
+        fontSize = 72.sp
     ),
     appTitle = TextStyle(
         fontFamily = inter,
@@ -32,7 +32,7 @@ fun buildWeatherTypography(inter : FontFamily) = WeatherTypography(
     ),
     statLabel = TextStyle(
         fontFamily = inter,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 1.sp
     ),

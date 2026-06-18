@@ -14,6 +14,8 @@ import org.jetbrains.compose.resources.Font
 val LocalWeatherColors = compositionLocalOf { WeatherColors() }
 val LocalWeatherTypography = compositionLocalOf { WeatherTypography() }
 
+val LocalWeatherDimensions = compositionLocalOf { WeatherDimensions() }
+
 @Composable
 fun WeatherTheme(
     isDarkMode: Boolean = false,
@@ -23,9 +25,12 @@ fun WeatherTheme(
 
     val colors = WeatherColors() //dark theme will eventually go here.  Need to get light mode working first
 
+    val dimens = WeatherDimensions()
+
     CompositionLocalProvider(
         LocalWeatherColors provides colors,
-        LocalWeatherTypography provides buildWeatherTypography(inter)
+        LocalWeatherTypography provides buildWeatherTypography(inter),
+        LocalWeatherDimensions provides dimens
     ) {
         MaterialTheme(content = content)
     }
