@@ -2,8 +2,6 @@ package com.example.kmpapp.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -13,26 +11,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleLeft
 import androidx.compose.material.icons.filled.ArrowCircleRight
-import androidx.compose.material.icons.filled.PunchClock
 import androidx.compose.material.icons.rounded.AccessTime
-import androidx.compose.material.icons.rounded.PunchClock
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CalendarViewDay
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.semantics.Role.Companion.Button
 import androidx.compose.ui.unit.dp
 import com.example.kmpapp.base.*
-import com.example.kmpapp.design.*
+import com.example.kmpapp.design.LocalWeatherColors
+import com.example.kmpapp.design.LocalWeatherDimensions
+import com.example.kmpapp.design.LocalWeatherTypography
+import com.example.kmpapp.models.WeatherForecastModel
 import com.example.kmpapp.viewmodel.WeatherState
 import com.example.kmpapp.viewmodel.WeatherViewModel
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -55,8 +50,6 @@ fun HomeScreen(
     if (permissionGranted.value) {
         PermissionGrantedHome(viewModel, locationServices)
     }
-
-
 }
 
 @Composable
@@ -100,22 +93,6 @@ fun HomeWeather(
                         rememberScrollState()
                     )
             ) {
-
-                /**
-                 * TODO on top section:
-                 * 1. Add hourly forecast (scrollable so LazyRow)
-                 * 2. Add 10 day forecast (scrollable so LazyRow)
-                 * 3. Add precipitation
-                 * 4. Add Wind (including direction)
-                 * 5. Add sunrise/sunset
-                 * 6. Add air pressure
-                 * 7. Add air quality
-                 * 8. Add UV index reading
-                 * **Stretch**
-                 * 9. Add humidity
-                 * 10. Add visibility
-                 * 11. Add pollen forecast
-                 */
                 TopSection(weather = weather, onRefresh = { onRefresh() })
                 MainSection(weather = weather)
             }
@@ -125,31 +102,61 @@ fun HomeWeather(
 
 @Composable
 fun MainSection(weather: WeatherState.Success, modifier: Modifier = Modifier) {
+    val hourlyForecast = weather.weather.hourlyForecast.combine()
+    ScrollableForecast(forecast = hourlyForecast)
 
-    HourlyForecast(weather)
+    Spacer(modifier = Modifier.height(10.dp))
+
+    val dailyForecast = weather.weather.sevenDayForecast.combine()
+    ScrollableForecast(forecast = dailyForecast)
 }
 
 @Composable
-fun HourlyForecast(weather: WeatherState.Success, modifier: Modifier = Modifier) {
+fun ScrollableForecast(forecast: List<WeatherForecastModel>, modifier: Modifier = Modifier) {
     val colors = LocalWeatherColors.current
     val dimens = LocalWeatherDimensions.current
     val typography = LocalWeatherTypography.current
 
-    val hourlyForecast = weather.weather.hourlyForecast.combine()
-
-    var currentHour by remember {
+    var currentlySelected by remember {
         mutableStateOf(0)
     }
-    Row(modifier = Modifier.fillMaxHeight()) {
 
+    val is7Day = forecast.first().dayString.isNotBlank()
+
+    val adjustedIndex = if (is7Day) {
+        4
+    } else {
+        6
+    }
+    val forecastLabel = if (is7Day) {
+        "7-Day Forecast"
+    } else {
+        "Hourly Forecast"
+    }
+
+    val forecastImage = if (is7Day) {
+        Icons.Rounded.CalendarMonth
+    } else {
+        Icons.Rounded.AccessTime
+    }
+
+    val defaultButtonColors =
+        ButtonDefaults.buttonColors(
+            contentColor = Color.Transparent,
+            containerColor = Color.Transparent,
+            disabledContainerColor = Color.Transparent
+        )
+
+    Row(modifier = Modifier.fillMaxHeight()) {
         Image(
-            imageVector = Icons.Rounded.AccessTime,
-            contentDescription = "clock",
+            imageVector = forecastImage,
+            contentDescription = forecastLabel,
             colorFilter = ColorFilter.tint(color = colors.white),
             modifier = Modifier.align(Alignment.CenterVertically).padding(end = 5.dp)
         )
+
         Text(
-            text = "Hourly Forecast",
+            text = forecastLabel,
             style = typography.conditionLabel,
             color = colors.white,
             modifier = Modifier.align(Alignment.CenterVertically)
@@ -157,89 +164,102 @@ fun HourlyForecast(weather: WeatherState.Success, modifier: Modifier = Modifier)
 
         Spacer(modifier = Modifier.weight(1f))
 
-
         Button(
             onClick = {
-                currentHour -= 6
+                currentlySelected -= adjustedIndex
             },
-            enabled = currentHour > 0,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent
-            )
+            enabled = currentlySelected > 0,
+            colors = defaultButtonColors
         ) {
             Image(
                 imageVector = Icons.Filled.ArrowCircleLeft,
                 contentDescription = "back",
-                colorFilter = if(currentHour == 0) ColorFilter.tint(color = Color.Gray) else ColorFilter.tint(color = colors.white),
-                modifier = Modifier.padding(end = 8.dp)
+                colorFilter = if (currentlySelected == 0) ColorFilter.tint(color = Color.Gray) else ColorFilter.tint(
+                    color = colors.white
+                )
             )
         }
 
         Button(
             onClick = {
-                currentHour += 6
+                currentlySelected += adjustedIndex
             },
-            enabled = currentHour < hourlyForecast.size,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = Color.Transparent,
-                disabledContentColor = Color.Transparent
-            )
+            enabled = currentlySelected < forecast.size,
+            colors = defaultButtonColors,
         ) {
             Image(
                 imageVector = Icons.Filled.ArrowCircleRight,
                 contentDescription = "forward",
-                colorFilter = if(currentHour == hourlyForecast.size) ColorFilter.tint(color = Color.Gray) else ColorFilter.tint(color = colors.white),
+                colorFilter = if (currentlySelected == forecast.size) ColorFilter.tint(color = Color.Gray) else ColorFilter.tint(
+                    color = colors.white
+                )
             )
         }
     }
+
     Column(modifier = modifier.fillMaxSize().padding(top = 10.dp)) {
         val listState = rememberLazyListState()
 
-        LaunchedEffect(currentHour) {
-            listState.animateScrollToItem(currentHour)
+        LaunchedEffect(currentlySelected) {
+            listState.animateScrollToItem(currentlySelected)
         }
 
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(dimens.spacing2),
+            horizontalArrangement = Arrangement.spacedBy(if(is7Day) dimens.spacing3 else dimens.spacing2),
             state = listState
         ) {
-            items(hourlyForecast) { hourly ->
-                val precipitationLabel =
-                    if (hourly.precipitationProbability != 0) "${hourly.precipitationProbability}%" else ""
-                val temperature = hourly.temperature.roundToInt().tempToF().toString()
-                val timeLabel = if (hourlyForecast.first().time == hourly.time) "Now" else hourly.time
+            items(forecast) { current ->
+                val precipitationLabel = if (current.precipitationProbability > 0) {
+                    "${current.precipitationProbability}%"
+                } else ""
+                val highTempLabel = if (is7Day) {
+                    current.highTemperature
+                } else current.temperature
+                val lowTempLabel = if (is7Day) {
+                    current.lowTemperature.toString()
+                } else ""
+                val dayLabel = current.dateTime //check time for now vs today
                 Column(
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxHeight()
                 ) {
                     Text(
-                        text = temperature,
-                        style = typography.statLabel,
+                        text = highTempLabel.toString(),
+                        style = typography.screenTitle,
                         color = colors.white
                     )
+                    if(is7Day) {
+                        Text(
+                            text = lowTempLabel,
+                            style = typography.screenTitle,
+                            color = Color.Gray
+                        )
+                    }
                     Image(
-                        painter = painterResource(hourly.weatherCode.weatherCodeIcon(true)),
+                        painter = painterResource(current.weatherCode.weatherCodeIcon(true)),
                         modifier = Modifier.height(30.dp).width(30.dp),
-                        contentDescription = "weather"
+                        contentDescription = current.weatherCode.weatherCodeString()
                     )
-
                     Text(
                         text = precipitationLabel,
-                        style = typography.statLabel,
+                        style = typography.screenTitle,
                         color = colors.white
                     )
+                    if(is7Day) {
+                        Text(
+                            text = current.dayString,
+                            style = typography.screenTitle,
+                            color = colors.white
+                        )
+                    }
                     Text(
-                        text = timeLabel,
-                        style = typography.statLabel,
+                        text = dayLabel,
+                        style = typography.screenTitle,
                         color = colors.white
                     )
                 }
             }
-
         }
     }
 }

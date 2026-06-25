@@ -92,13 +92,12 @@ data class WeatherDaily(
     @SerialName("uv_index_max") val maxUvIndexEachDay: List<Double>
 )
 
-data class WeatherHourlyModel(
-    val time : String,
-    val temperature: Double,
-    //val temperatureUnit: String,
+data class WeatherForecastModel(
+    val dateTime : String,
+    val dayString : String = "",
+    val temperature: Int = Int.MIN_VALUE,
+    val lowTemperature: Int = Int.MIN_VALUE,
+    val highTemperature: Int = Int.MIN_VALUE,
     val weatherCode : Int,
-    val precipitationProbability: Int,
-    val snowfall: Double,
-    //val snowfallUnits : String,
-    val uvIndex : Double
+    val precipitationProbability: Int = -1
 )

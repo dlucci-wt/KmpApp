@@ -1,10 +1,9 @@
 package com.example.kmpapp.base
 
-import androidx.compose.ui.graphics.Color
-import com.example.kmpapp.design.LocalWeatherColors
 import com.example.kmpapp.design.WeatherColors
+import com.example.kmpapp.models.WeatherDaily
 import com.example.kmpapp.models.WeatherHourly
-import com.example.kmpapp.models.WeatherHourlyModel
+import com.example.kmpapp.models.WeatherForecastModel
 import kmpapp.shared.generated.resources.Res
 import kmpapp.shared.generated.resources.clear_day
 import kmpapp.shared.generated.resources.clear_night
@@ -19,10 +18,12 @@ import kmpapp.shared.generated.resources.snow
 import kmpapp.shared.generated.resources.takei
 import kmpapp.shared.generated.resources.thunderstorms
 import kmpapp.shared.generated.resources.thunderstorms_snow
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.roundToInt
 
 fun Int.tempToF() = (this * 9 / 5) + 32
 
@@ -91,16 +92,29 @@ fun LocalDateTime.parseReadable(): String {
     return "$time$amPm"
 }
 
-fun WeatherHourly.combine(): List<WeatherHourlyModel> {
-    val hourlyList = this.weatherCode.indices.map { i ->
-        WeatherHourlyModel(
-            time = LocalDateTime.parse(this.time[i]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).parseReadable(),
-            temperature = this.temperature[i],
-            weatherCode =  this.weatherCode[i],
-            precipitationProbability = this.precipitationProbability[i],
-            snowfall = this.snowfall[i],
-            uvIndex = this.uvIndex[i]
+fun WeatherHourly.combine() =
+     this.weatherCode.indices.map { time ->
+        WeatherForecastModel(
+            dateTime = LocalDateTime.parse(this.time[time]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).parseReadable(),
+            temperature = this.temperature[time].roundToInt().tempToF(),
+            weatherCode =  this.weatherCode[time],
+            precipitationProbability = this.precipitationProbability[time],
         )
     }
-    return hourlyList
-}
+
+
+fun WeatherDaily.combine() =
+     this.weatherCode.indices.map { date->
+        val dateData = LocalDate.parse(this.weatherDates[date])
+        val dateString = dateData.readable()
+        val dateName = dateData.dayOfWeek.name.substring(0, 3).lowercase().replaceFirstChar { it.uppercase() }
+        WeatherForecastModel(
+            dateTime = dateString,
+            dayString = dateName,
+            weatherCode = this.weatherCode[date],
+            lowTemperature = this.lowTempEachDay[date].roundToInt().tempToF(),
+            highTemperature = this.highTempEachDay[date].roundToInt().tempToF()
+        )
+    }
+
+fun LocalDate.readable() = "${monthNumber.toString().padStart(2, '0')}/${dayOfMonth.toString().padStart(2, '0')}"
