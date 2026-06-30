@@ -29,6 +29,18 @@ fun Int.tempToF() = (this * 9 / 5) + 32
 
 fun Int.tempToC() = (this * 1.8) + 32
 
+fun Int.mmToIn() = (this * 25.4).roundToInt()
+
+fun Int.inToMM() = (this/25.4).roundToInt()
+
+fun Double.kphToMph() = this * 0.6213711922
+
+fun Int.toCardinalDirection(): String {
+    val directions = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+    val index = ((this + 22.5) / 45).toInt() % 8
+    return directions[index]
+}
+
 fun Int.weatherCodeString() = when (this) {
     0 -> "Clear sky"
     1 -> "Mainly clear"
@@ -82,8 +94,9 @@ fun Int.weatherCodeIcon(isDay: Boolean) = when (this) {
 fun Int.parseColor(colors: WeatherColors) =
     when (this) {
         0, 1, 2 -> "Low" to colors.success
-        3, 4, 5, 6, 7 -> "High" to colors.warnBg
-        else -> "Ext" to colors.redLt
+        3, 4, 5 -> "Moderate" to colors.warning
+        6, 7 -> "High" to colors.orange
+        else -> "Ext" to colors.alertRed
     }
 
 
@@ -106,7 +119,7 @@ fun WeatherHourly.combine() =
 fun WeatherDaily.combine() =
      this.weatherCode.indices.map { date->
         val dateData = LocalDate.parse(this.weatherDates[date])
-        val dateString = dateData.readable()
+        val dateString = dateData.dateReadable()
         val dateName = dateData.dayOfWeek.name.substring(0, 3).lowercase().replaceFirstChar { it.uppercase() }
         WeatherForecastModel(
             dateTime = dateString,
@@ -117,4 +130,4 @@ fun WeatherDaily.combine() =
         )
     }
 
-fun LocalDate.readable() = "${monthNumber.toString().padStart(2, '0')}/${dayOfMonth.toString().padStart(2, '0')}"
+fun LocalDate.dateReadable() = "${monthNumber.toString().padStart(2, '0')}/${dayOfMonth.toString().padStart(2, '0')}"
