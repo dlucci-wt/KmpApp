@@ -125,12 +125,10 @@ fun HomeWeather(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     /**
                      * TODO:
-                     * remove onRefresh
                      * Confirm styling
                      */
                     TopSection(
                         weather = weather.weather,
-                        onRefresh = { onRefresh() },
                         modifier = Modifier.fillMaxWidth(),
                         locationInformation = weather.locationInformation
                     )
@@ -565,8 +563,7 @@ fun ScrollableForecast(forecast: List<WeatherForecastModel>, modifier: Modifier 
 fun TopSection(
     weather: WeatherResponse,
     locationInformation: LocationInformation,
-    modifier: Modifier = Modifier,
-    onRefresh: () -> Unit
+    modifier: Modifier = Modifier
 ) {
     val colors = LocalWeatherColors.current
     val typography = LocalWeatherTypography.current
@@ -583,7 +580,7 @@ fun TopSection(
             weather.currentWeather.feelsLike.roundToInt().tempToF()
         }${temperatureUnit}"
 
-    val highLow = "High $highTempLabel · Low $lowTempLabel\""
+    val highLow = "High $highTempLabel · Low $lowTempLabel"
 
     Column(
         modifier = modifier.fillMaxWidth().padding(dimens.spacing4),
