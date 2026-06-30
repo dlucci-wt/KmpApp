@@ -1,5 +1,6 @@
 package com.example.kmpapp.base
 
+import androidx.compose.ui.graphics.Color
 import com.example.kmpapp.design.WeatherColors
 import com.example.kmpapp.models.WeatherDaily
 import com.example.kmpapp.models.WeatherHourly
@@ -89,6 +90,15 @@ fun Int.weatherCodeIcon(isDay: Boolean) = when (this) {
     95 -> Res.drawable.thunderstorms
     96, 99 -> Res.drawable.thunderstorms_snow
     else -> Res.drawable.takei
+}
+
+fun Int.weatherCodeColor(colors: WeatherColors) = when(this) {
+    0, 1, 2 -> colors.lightBlue
+    3, 45, 48 -> colors.lightGrey
+    51, 53, 55, 56, 57, 66, 67, 80, 81, 82 -> colors.steelBlue
+    71, 73, 77, 85, 86 -> colors.slateBlue
+    95, 96, 99 -> colors.alertRed
+    else -> colors.warning
 }
 
 fun Int.parseColor(colors: WeatherColors) =

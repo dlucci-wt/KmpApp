@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CalendarViewDay
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +89,7 @@ fun PermissionGrantedHome(viewModel: WeatherViewModel, locationServices: Locatio
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeWeather(
     modifier: Modifier = Modifier,
@@ -96,93 +98,106 @@ fun HomeWeather(
 ) {
     val dimens = LocalWeatherDimensions.current
     val colors = LocalWeatherColors.current
-    /**
-     * TODO
-     * Add weather dependent background
-     * Add swipe to refresh
-     * Add horizontal margins
-     * Add isDay flag
-     */
+
+    val isRefreshing by remember { mutableStateOf(false) }
+
+    val weatherBackground = weather.weather.currentWeather.weatherCode.weatherCodeColor(colors)
+
     Scaffold(
-        modifier = Modifier.fillMaxSize().background(color = colors.navy)
+        modifier = Modifier.fillMaxSize(),
+        containerColor = weatherBackground
     )
     { innerPadding ->
-
-        LazyVerticalGrid(
-            modifier = Modifier.fillMaxSize()
-                .padding(horizontal = dimens.spacing4, vertical = innerPadding.calculateTopPadding())
-                .background(color = colors.navy),
-            columns = GridCells.Fixed(2)
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                /**
-                 * TODO:
-                 * remove onRefresh
-                 * Confirm styling
-                 */
-                TopSection(weather = weather.weather, onRefresh = { onRefresh() }, modifier = Modifier.fillMaxWidth(), locationInformation = weather.locationInformation)
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                /**
-                 * TODO
-                 * Hourly forecast:
-                 *   fix gaps
-                 *   add boarder
-                 *   remove am/pm (or have it be device dependent)
-                 * 7 Day Forecast
-                 *   Fix gaps
-                 *   Add boarder
-                 *   See why precipitation isn't showing
-                 */
-                MainSection(weather = weather.weather )
-            }
-            item(span = { GridItemSpan(maxLineSpan) })
-            {
-                Column {
-                    Spacer(
-                        modifier = Modifier.height(20.dp)
-                    )
-                    Row(
+            LazyVerticalGrid(
+                modifier = Modifier.fillMaxSize(),
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(
+                    start = dimens.spacing4,
+                    end = dimens.spacing4,
+                    top = innerPadding.calculateTopPadding()
+                )
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    /**
+                     * TODO:
+                     * remove onRefresh
+                     * Confirm styling
+                     */
+                    TopSection(
+                        weather = weather.weather,
+                        onRefresh = { onRefresh() },
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        /**
-                         * Todo
-                         * Add boarder
-                         * Add margin
-                         * Look at font
-                         */
-                        Precipitation(weather.weather)
-                        /**
-                         * TODO
-                         * add compass arrow
-                         */
-                        Wind(weather.weather)
+                        locationInformation = weather.locationInformation
+                    )
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    /**
+                     * TODO
+                     * Add isDay flag
+                     * Hourly forecast:
+                     *   fix gaps
+                     *   add boarder
+                     *   remove am/pm (or have it be device dependent)
+                     * 7 Day Forecast
+                     *   Fix gaps
+                     *   Add boarder
+                     *   See why precipitation isn't showing
+                     */
+                    MainSection(weather = weather.weather)
+                }
+                item(span = { GridItemSpan(maxLineSpan) })
+                {
+                    Column {
+                        Spacer(
+                            modifier = Modifier.height(20.dp)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            /**
+                             * Todo
+                             * Add boarder
+                             * Add margin
+                             * Look at font
+                             */
+                            Precipitation(weather.weather)
+                            /**
+                             * TODO
+                             * add compass arrow
+                             */
+                            Wind(weather.weather)
+                        }
                     }
                 }
-            }
-            item(span = { GridItemSpan(maxLineSpan) })
-            {
-                Column {
-                    Spacer(
-                        modifier = Modifier.height(20.dp)
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        /**
-                         * ToDo:
-                         * Add graph for daylight times
-                         * Make it look better
-                         */
-                        SunriseSunset(weather.weather)
-                        /**
-                         * ToDo
-                         * Add color coded graph to determine intensity
-                         * Fix margins/make it look better
-                         */
-                        Uv(weather.weather)
+                item(span = { GridItemSpan(maxLineSpan) })
+                {
+                    Column {
+                        Spacer(
+                            modifier = Modifier.height(20.dp)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            /**
+                             * ToDo:
+                             * Add graph for daylight times
+                             * Make it look better
+                             */
+                            SunriseSunset(weather.weather)
+                            /**
+                             * ToDo
+                             * Add color coded graph to determine intensity
+                             * Fix margins/make it look better
+                             */
+                            Uv(weather.weather)
+                        }
                     }
                 }
             }
