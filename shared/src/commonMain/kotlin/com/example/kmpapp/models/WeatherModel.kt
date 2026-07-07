@@ -89,7 +89,8 @@ data class WeatherDaily(
     @SerialName("temperature_2m_min") val lowTempEachDay: List<Double>,
     @SerialName("sunrise") val sunriseEachDay: List<String>,
     @SerialName("sunset") val sunsetEachDay: List<String>,
-    @SerialName("uv_index_max") val maxUvIndexEachDay: List<Double>
+    @SerialName("uv_index_max") val maxUvIndexEachDay: List<Double>,
+    @SerialName("precipitation_probability_max") val precipitationProbability: List<Int>
 )
 
 data class WeatherForecastModel(
@@ -100,5 +101,5 @@ data class WeatherForecastModel(
     val highTemperature: Int = Int.MIN_VALUE,
     val weatherCode : Int,
     val precipitationProbability: Int = -1,
-    val isDay : Boolean = false
+    val isDay : Boolean = true
 )

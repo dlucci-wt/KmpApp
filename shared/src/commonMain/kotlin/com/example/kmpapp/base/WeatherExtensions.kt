@@ -1,5 +1,6 @@
 package com.example.kmpapp.base
 
+import co.touchlab.kermit.Logger
 import com.example.kmpapp.design.WeatherColors
 import com.example.kmpapp.models.WeatherDaily
 import com.example.kmpapp.models.WeatherHourly
@@ -20,6 +21,7 @@ import kmpapp.shared.generated.resources.thunderstorms
 import kmpapp.shared.generated.resources.thunderstorms_snow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -114,14 +116,20 @@ fun LocalDateTime.parseReadable(): String {
     return "$time$amPm"
 }
 
-fun WeatherHourly.combine() =
+fun WeatherHourly.combine(sunrise : String, sunset : String) =
      this.weatherCode.indices.map { time ->
-         val dateTime = LocalDateTime.parse(this.time[time]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).parseReadable()
+         val dateTime = LocalDateTime.parse(this.time[time]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time.toString()
+         val sunriseTime = LocalDateTime.parse(sunrise).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time
+         val sunsetTime = LocalDateTime.parse(sunset).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time
+         val currentTime = LocalDateTime.parse(this.time[time]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time
+
+         val isDay = currentTime in sunriseTime..sunsetTime
         WeatherForecastModel(
             dateTime = dateTime,
             temperature = this.temperature[time].roundToInt().tempToF(),
             weatherCode =  this.weatherCode[time],
             precipitationProbability = this.precipitationProbability[time],
+            isDay = isDay
         )
     }
 
@@ -131,14 +139,14 @@ fun WeatherDaily.combine() =
         val dateData = LocalDate.parse(this.weatherDates[date])
         val dateTime = dateData.dateReadable()
         val dateName = dateData.dayOfWeek.name.substring(0, 3).lowercase().replaceFirstChar { it.uppercase() }
-        val sunriseTime = LocalDateTime.parse(this.sunriseEachDay[date]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time
-        val sunsetTime = LocalDateTime.parse(this.sunsetEachDay[date]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time
+        val precipitation = if(this.precipitationProbability[date] > 0) this.precipitationProbability[date] else -1
         WeatherForecastModel(
             dateTime = dateTime,
             dayString = dateName,
             weatherCode = this.weatherCode[date],
             lowTemperature = this.lowTempEachDay[date].roundToInt().tempToF(),
-            highTemperature = this.highTempEachDay[date].roundToInt().tempToF()
+            highTemperature = this.highTempEachDay[date].roundToInt().tempToF(),
+            precipitationProbability = precipitation
         )
     }
 
