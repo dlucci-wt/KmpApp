@@ -1,6 +1,5 @@
 package com.example.kmpapp.base
 
-import androidx.compose.ui.graphics.Color
 import com.example.kmpapp.design.WeatherColors
 import com.example.kmpapp.models.WeatherDaily
 import com.example.kmpapp.models.WeatherHourly
@@ -117,8 +116,9 @@ fun LocalDateTime.parseReadable(): String {
 
 fun WeatherHourly.combine() =
      this.weatherCode.indices.map { time ->
+         val dateTime = LocalDateTime.parse(this.time[time]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).parseReadable()
         WeatherForecastModel(
-            dateTime = LocalDateTime.parse(this.time[time]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).parseReadable(),
+            dateTime = dateTime,
             temperature = this.temperature[time].roundToInt().tempToF(),
             weatherCode =  this.weatherCode[time],
             precipitationProbability = this.precipitationProbability[time],
@@ -129,10 +129,12 @@ fun WeatherHourly.combine() =
 fun WeatherDaily.combine() =
      this.weatherCode.indices.map { date->
         val dateData = LocalDate.parse(this.weatherDates[date])
-        val dateString = dateData.dateReadable()
+        val dateTime = dateData.dateReadable()
         val dateName = dateData.dayOfWeek.name.substring(0, 3).lowercase().replaceFirstChar { it.uppercase() }
+        val sunriseTime = LocalDateTime.parse(this.sunriseEachDay[date]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time
+        val sunsetTime = LocalDateTime.parse(this.sunsetEachDay[date]).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).time
         WeatherForecastModel(
-            dateTime = dateString,
+            dateTime = dateTime,
             dayString = dateName,
             weatherCode = this.weatherCode[date],
             lowTemperature = this.lowTempEachDay[date].roundToInt().tempToF(),

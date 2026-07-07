@@ -1,25 +1,25 @@
 [versions]
-agp                  = "8.5.2"
-kotlin               = "2.2.0"
+agp                  = "9.0.0-alpha06"
+kotlin               = "2.4.0"
 ksp                  = "2.2.0-2.0.2"
-ktor                 = "3.0.0"
-kotlinxSerialization = "1.7.3"
-kotlinxCoroutines    = "1.9.0"
-kotlinxDateTime = "0.6.1"
-koin                 = "4.0.0"
-kermit               = "2.0.2"
-room                 = "2.7.0-alpha10"
-sqliteBundled        = "2.5.0-alpha10"
-coreKtx              = "1.13.1"
-activityCompose      = "1.9.2"
-composeBom           = "2024.09.03"
-lifecycle            = "2.8.6"
-compose              = "1.8.2"
-navigationCompose    = "2.8.0-alpha10"
-material = "1.12.0"
-lifecycleRuntimeKtx = "2.6.1"
-play-services-location = "21.1.0"
-coil = "3.3.0"
+ktor                 = "3.5.1"
+kotlinxSerialization = "1.11.0"
+kotlinxCoroutines    = "1.11.0"
+kotlinxDateTime = "0.8.0"
+koin                 = "4.2.2"
+kermit               = "2.1.0"
+room                 = "2.8.4"
+sqliteBundled        = "2.7.0"
+coreKtx              = "1.17.0"
+activityCompose      = "1.13.0"
+composeBom           = "2026.06.01"
+lifecycle            = "2.10.0"
+compose              = "1.11.1"
+navigationCompose    = "2.9.2"
+material = "1.14.0"
+lifecycleRuntimeKtx = "2.10.0"
+play-services-location = "21.4.0"
+coil = "3.5.0"
 
 [libraries]
 # ── Ktor ──────────────────────────────────────────────────────────────────────
@@ -74,6 +74,7 @@ coil-compose-core      = { module = "io.coil-kt.coil3:coil-compose-core",       
 [plugins]
 androidApplication  = { id = "com.android.application",                       version.ref = "agp" }
 androidLibrary      = { id = "com.android.library",                            version.ref = "agp" }
+androidKmpLibrary   = { id = "com.android.kotlin.multiplatform.library",       version.ref = "agp" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform",             version.ref = "kotlin" }
 kotlinCocoapods     = { id = "org.jetbrains.kotlin.native.cocoapods",          version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization",      version.ref = "kotlin" }

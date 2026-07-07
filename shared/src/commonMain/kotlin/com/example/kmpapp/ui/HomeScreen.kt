@@ -513,6 +513,7 @@ fun ScrollableForecast(forecast: List<WeatherForecastModel>, modifier: Modifier 
                     current.lowTemperature.toString()
                 } else ""
                 val dayLabel = current.dateTime //check time for now vs today
+
                 Column(
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -581,7 +582,7 @@ fun TopSection(
         }${temperatureUnit}"
 
     val highLow = "High $highTempLabel · Low $lowTempLabel"
-
+    val isDay = if(weather.currentWeather.isDay == 1) true else false
     Column(
         modifier = modifier.fillMaxWidth().padding(dimens.spacing4),
         verticalArrangement = Arrangement.spacedBy(dimens.spacing1),
@@ -600,7 +601,7 @@ fun TopSection(
                     modifier = Modifier.padding(top = dimens.spacing12)
                 ) {
                     Image(
-                        painter = painterResource(weather.currentWeather.weatherCode.weatherCodeIcon(true)),
+                        painter = painterResource(weather.currentWeather.weatherCode.weatherCodeIcon(isDay)),
                         contentDescription = "Weather",
                         modifier = Modifier.height(20.dp).width(20.dp)
                     )

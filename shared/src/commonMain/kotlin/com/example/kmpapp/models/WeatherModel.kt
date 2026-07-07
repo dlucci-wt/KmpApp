@@ -99,5 +99,6 @@ data class WeatherForecastModel(
     val lowTemperature: Int = Int.MIN_VALUE,
     val highTemperature: Int = Int.MIN_VALUE,
     val weatherCode : Int,
-    val precipitationProbability: Int = -1
+    val precipitationProbability: Int = -1,
+    val isDay : Boolean = false
 )
