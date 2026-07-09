@@ -1,6 +1,6 @@
 package com.example.kmpapp.base
 
-import co.touchlab.kermit.Logger
+import androidx.compose.ui.graphics.Color
 import com.example.kmpapp.design.WeatherColors
 import com.example.kmpapp.models.WeatherDaily
 import com.example.kmpapp.models.WeatherHourly
@@ -21,15 +21,15 @@ import kmpapp.shared.generated.resources.thunderstorms
 import kmpapp.shared.generated.resources.thunderstorms_snow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.roundToInt
 
 fun Int.tempToF() = (this * 9 / 5) + 32
 
-fun Int.tempToC() = (this * 1.8) + 32
+fun Int.tempToC() = (this * 1.8) - 32
 
 fun Int.mmToIn() = (this * 25.4).roundToInt()
 
@@ -98,17 +98,29 @@ fun Int.weatherCodeColor(colors: WeatherColors) = when(this) {
     3, 45, 48 -> colors.lightGrey
     51, 53, 55, 56, 57, 66, 67, 80, 81, 82 -> colors.steelBlue
     71, 73, 77, 85, 86 -> colors.slateBlue
-    95, 96, 99 -> colors.alertRed
-    else -> colors.warning
+    95, 96, 99 -> colors.red
+    else -> colors.yellow
 }
 
-fun Int.parseColor(colors: WeatherColors) =
+enum class WeatherEnum(name : String) {
+  LOW("Low"),
+  MODERATE("Moderate"),
+  HIGH("High"),
+  EXTREME("Ext")
+}
+
+fun Int.parseColor(colors: WeatherColors) : Map<String, Color> {
+    var weather = mutableMapOf(WeatherEnum.LOW.name to colors.greenUnselected, WeatherEnum.MODERATE.name to colors.yellowUnselected,
+        WeatherEnum.HIGH.name to colors.orangeUnselected, WeatherEnum.EXTREME.name to colors.redUnselected)
     when (this) {
-        0, 1, 2 -> "Low" to colors.success
-        3, 4, 5 -> "Moderate" to colors.warning
-        6, 7 -> "High" to colors.orange
-        else -> "Ext" to colors.alertRed
+        0, 1, 2 -> weather[WeatherEnum.LOW.name] = colors.green
+        3, 4, 5 -> weather[WeatherEnum.MODERATE.name] = colors.yellow
+        6, 7 -> weather[WeatherEnum.HIGH.name] = colors.orange
+        else -> weather[WeatherEnum.EXTREME.name] = colors.red
     }
+
+    return weather
+}
 
 
 fun LocalDateTime.parseReadable(): String {
@@ -150,4 +162,4 @@ fun WeatherDaily.combine() =
         )
     }
 
-fun LocalDate.dateReadable() = "${monthNumber.toString().padStart(2, '0')}/${dayOfMonth.toString().padStart(2, '0')}"
+fun LocalDate.dateReadable() = "${month.number.toString().padStart(2, '0')}/${day.toString().padStart(2, '0')}"

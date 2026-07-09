@@ -9,33 +9,32 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleLeft
 import androidx.compose.material.icons.filled.ArrowCircleRight
+import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material.icons.filled.WindPower
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.CalendarViewDay
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.room.util.TableInfo
 import com.example.kmpapp.base.*
 import com.example.kmpapp.design.LocalWeatherColors
 import com.example.kmpapp.design.LocalWeatherDimensions
@@ -53,7 +52,17 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
+
+/**
+ * WHAT'S LEFT:
+ * -Fix styling on UV
+ * -Redo Location to use expect/actual
+ *   -Use it for ios and web
+ * -Add a negative state
+ * -Add iOS and web
+ */
 
 
 @Composable
@@ -126,10 +135,6 @@ fun HomeWeather(
                 )
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    /**
-                     * TODO:
-                     * Confirm styling
-                     */
                     TopSection(
                         weather = weather.weather,
                         modifier = Modifier.fillMaxWidth(),
@@ -149,17 +154,7 @@ fun HomeWeather(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            /**
-                             * Todo
-                             * Add boarder
-                             * Add margin
-                             * Look at font
-                             */
                             Precipitation(weather.weather)
-                            /**
-                             * TODO
-                             * add compass arrow
-                             */
                             Wind(weather.weather)
                         }
                     }
@@ -172,20 +167,10 @@ fun HomeWeather(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            /**
-                             * ToDo:
-                             * Add graph for daylight times
-                             * Make it look better
-                             */
-                            SunriseSunset(weather.weather)
-                            /**
-                             * ToDo
-                             * Add color coded graph to determine intensity
-                             * Fix margins/make it look better
-                             */
-                            Uv(weather.weather)
+                            SunriseSunset(weather.weather, Modifier.weight(1f))
+                            Uv(weather.weather, Modifier.weight(1f))
                         }
                     }
                 }
@@ -195,70 +180,114 @@ fun HomeWeather(
 }
 
 @Composable
-fun Uv(weather : WeatherResponse) {
+fun Uv(weather: WeatherResponse, modifier: Modifier = Modifier) {
     val dimens = LocalWeatherDimensions.current
     val colors = LocalWeatherColors.current
     val typography = LocalWeatherTypography.current
 
     val uvIndex = weather.hourlyForecast.uvIndex.first().roundToInt()
     val uvIndexInformation = uvIndex.parseColor(colors)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier.height(200.dp).background(color = Color.Black, shape = RoundedCornerShape(12.dp))
+    val listOfColors = listOf(colors.redUnselected, colors.orangeUnselected, colors.yellowUnselected, colors.greenUnselected)
+    val uvText = uvIndexInformation.filterValues { !listOfColors.contains(it)  }
+
+    Box(
+        modifier = Modifier.size(175.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Row {
-            Icon(
-                imageVector = Icons.Filled.WbSunny,
-                tint = colors.white,
-                contentDescription = "UV Index"
+        WeatherCircle(size = 175.dp, color = Color.Black)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Row(modifier = Modifier.padding(top = 20.dp)) {
+                Icon(
+                    imageVector = Icons.Filled.WbSunny,
+                    tint = colors.white,
+                    contentDescription = "UV Index"
+                )
+                Text(
+                    text = "UV index",
+                    color = colors.white,
+                    style = typography.screenTitle.copy(fontSize = 20.sp)
+                )
+            }
+            Text(
+                text = uvIndex.toString(),
+                color = colors.white,
+                style = typography.appTitle
             )
             Text(
-                text = "UV index",
-                color = colors.white,
-                style = typography.screenTitle.copy(fontSize = 20.sp)
+                text = uvText.keys.first(),
+                style = typography.screenTitle,
+                color = uvText.values.first()
             )
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 0.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                WeatherCircle(size = 20.dp, color = uvIndexInformation.getValue(WeatherEnum.LOW.name))
+                WeatherCircle(size = 20.dp, color =  uvIndexInformation.getValue(WeatherEnum.EXTREME.name))
+            }
+            Row(modifier = Modifier.fillMaxWidth().padding(start = 50.dp, end = 50.dp, top = 15.dp, bottom = 7.dp),
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                WeatherCircle(size = 20.dp, color = uvIndexInformation.getValue(WeatherEnum.MODERATE.name))
+                WeatherCircle(size = 20.dp, color = uvIndexInformation.getValue(WeatherEnum.HIGH.name))
+            }
         }
-        Text(
-            text = uvIndex.toString(),
-            color = colors.white,
-            style = typography.appTitle
-        )
-        Text(
-            text = uvIndexInformation.first,
-            style = typography.screenTitle,
-            color = uvIndexInformation.second
-        )
     }
 }
 
 @Composable
-fun SunriseSunset(weather: WeatherResponse) {
+fun WeatherCircle(color: Color, size : Dp) {
+    Canvas(modifier = Modifier.size(size)) {
+        drawCircle(
+            color = color
+        )
+    }
+}
+
+
+
+@Composable
+fun SunriseSunset(weather: WeatherResponse, modifier: Modifier = Modifier) {
     val dimens = LocalWeatherDimensions.current
     val colors = LocalWeatherColors.current
     val typography = LocalWeatherTypography.current
 
-    val sunrise = LocalDateTime.parse(weather.sevenDayForecast.sunriseEachDay.first()).toInstant(TimeZone.UTC).toLocalDateTime(TimeZone.currentSystemDefault()).parseReadable()
-    val sunset = LocalDateTime.parse(weather.sevenDayForecast.sunsetEachDay.first()).toInstant(TimeZone.UTC).toLocalDateTime(
-        TimeZone.currentSystemDefault()).parseReadable()
+    val sunriseTime =
+        LocalDateTime.parse(weather.sevenDayForecast.sunriseEachDay.first()).toInstant(TimeZone.UTC).toLocalDateTime(
+            TimeZone.currentSystemDefault()
+        )
+    val sunsetTime =
+        LocalDateTime.parse(weather.sevenDayForecast.sunsetEachDay.first()).toInstant(TimeZone.UTC).toLocalDateTime(
+            TimeZone.currentSystemDefault()
+        )
+    val sunrise = sunriseTime.parseReadable()
+    val sunset = sunsetTime.parseReadable()
+
+    val totalDaylight = (sunsetTime.time.toSecondOfDay() - sunriseTime.time.toSecondOfDay()).seconds
     Column(
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier.background(color = Color.Black, shape = RoundedCornerShape(12.dp))
-    ) {
+        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+        modifier = modifier.background(color = Color.Black, shape = RoundedCornerShape(20.dp)).wrapContentSize()
+            .padding(15.dp),
+
+        ) {
         Row {
             Icon(
                 imageVector = Icons.Filled.WbTwilight,
                 contentDescription = "Sunrise & Sunset times",
-                tint = colors.white
+                tint = colors.white,
+                modifier = Modifier.height(15.dp)
             )
             Text(
                 text = "Sunrise & sunset",
                 color = colors.white,
-                style = typography.appTitle.copy(fontSize = 20.sp)
+                style = typography.appTitle.copy(fontSize = 15.sp)
             )
         }
         Column {
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Filled.WbSunny,
                     contentDescription = "Sunrise time",
@@ -270,7 +299,7 @@ fun SunriseSunset(weather: WeatherResponse) {
                     color = colors.white
                 )
             }
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Filled.WbTwilight,
                     contentDescription = "Sunset time",
@@ -278,6 +307,18 @@ fun SunriseSunset(weather: WeatherResponse) {
                 )
                 Text(
                     text = sunset,
+                    style = typography.dayLabels.copy(fontSize = 14.sp),
+                    color = colors.white
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Filled.Schedule,
+                    contentDescription = "Daylight today",
+                    tint = colors.white
+                )
+                Text(
+                    text = "Daylight: $totalDaylight",
                     style = typography.dayLabels.copy(fontSize = 14.sp),
                     color = colors.white
                 )
@@ -302,18 +343,18 @@ fun Wind(weather: WeatherResponse) {
             )
         }
         Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(modifier = Modifier.wrapContentWidth().padding(top = 20.dp)) {
                 Icon(
                     imageVector = Icons.Filled.WindPower,
                     contentDescription = "wind",
-                    tint = Color.White
+                    tint = Color.White,
+                    modifier = Modifier.height(15.dp)
                 )
                 Text(
                     text = " Wind",
-                    style = typography.appTitle.copy(fontSize = 20.sp),
+                    style = typography.appTitle.copy(fontSize = 15.sp),
                     color = colors.white
                 )
             }
@@ -323,6 +364,13 @@ fun Wind(weather: WeatherResponse) {
                 color = colors.white
             )
             Spacer(modifier = Modifier.height(5.dp))
+            Icon(
+                imageVector = Icons.Filled.Navigation,
+                contentDescription = "Wind Direction",
+                modifier = Modifier.size(50.dp).rotate(weather.currentWeather.windDirection.toFloat()),
+                tint = colors.red
+            )
+
             Text(
                 text = windDirection,
                 style = typography.screenTitle,
@@ -334,51 +382,66 @@ fun Wind(weather: WeatherResponse) {
 }
 
 @Composable
-fun Precipitation(weather : WeatherResponse) {
+fun Precipitation(weather: WeatherResponse) {
     val colors = LocalWeatherColors.current
     val dimens = LocalWeatherDimensions.current
     val typography = LocalWeatherTypography.current
 
     val precipitationLabel = weather.currentWeather.precipitation.roundToInt().mmToIn()
+    val isRain = weather.currentWeather.temperature > 32
     val precipitationUnitLabel = "in"
-    val bottomText = if(precipitationLabel > 0) {
-        ""
+    val bottomText = if (precipitationLabel > 0) {
+        if (isRain) {
+            "Total rain for the day"
+        } else
+            "Total snow for the day"
     } else {
         "No precipitation expected today"
     }
     Box(
-        modifier = Modifier.background(color = Color.Black, shape = RoundedCornerShape(12.dp)).height(100.dp)
+        modifier = Modifier.background(color = Color.Black, shape = RoundedCornerShape(20.dp)).wrapContentSize()
+            .padding(15.dp),
     ) {
-        Column() {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Row(
                 modifier = Modifier.wrapContentSize(),
-                horizontalArrangement = Arrangement.Center
             ) {
                 Image(
                     imageVector = Icons.Filled.WaterDrop,
                     contentDescription = "Precipitation",
-                    colorFilter = ColorFilter.tint(colors.white)
+                    colorFilter = ColorFilter.tint(colors.white),
+                    modifier = Modifier.height(15.dp)
                 )
                 Text(
                     text = "Precipitation",
-                    style = typography.appTitle.copy(fontSize = 20.sp),
+                    style = typography.appTitle.copy(fontSize = 15.sp),
                     color = colors.white
                 )
             }
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = "$precipitationLabel $precipitationUnitLabel",
-                color = colors.white,
-                style = typography.appTitle
-            )
-            if(bottomText.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(20.dp))
+            Row {
                 Text(
-                    text = bottomText,
+                    text = "$precipitationLabel",
                     color = colors.white,
-                    style = typography.dayLabels
+                    style = typography.appTitle.copy(fontSize = 60.sp),
+                    modifier = Modifier.alignByBaseline()
+                )
+                Text(
+                    text = precipitationUnitLabel,
+                    color = colors.white,
+                    style = typography.screenTitle,
+                    modifier = Modifier.alignByBaseline()
                 )
             }
+            Spacer(modifier = Modifier.height(5.dp))
+            Text(
+                text = bottomText,
+                color = colors.white,
+                style = typography.dayLabels.copy(fontSize = 12.sp),
+            )
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 }
@@ -386,9 +449,12 @@ fun Precipitation(weather : WeatherResponse) {
 
 @Composable
 fun MainSection(weather: WeatherResponse, modifier: Modifier = Modifier) {
-    val hourlyForecast = weather.hourlyForecast.combine(weather.sevenDayForecast.sunriseEachDay.first(), weather.sevenDayForecast.sunsetEachDay.first())
+    val hourlyForecast = weather.hourlyForecast.combine(
+        weather.sevenDayForecast.sunriseEachDay.first(),
+        weather.sevenDayForecast.sunsetEachDay.first()
+    )
     val dailyForecast = weather.sevenDayForecast.combine()
-    Column{
+    Column {
         ScrollableForecast(forecast = hourlyForecast, modifier = modifier)
         Spacer(modifier = Modifier.height(30.dp))
         ScrollableForecast(forecast = dailyForecast)
@@ -430,7 +496,10 @@ fun ScrollableForecast(forecast: List<WeatherForecastModel>, modifier: Modifier 
             containerColor = Color.Transparent,
             disabledContainerColor = Color.Transparent
         )
-    Column(modifier = Modifier.background(color = Color.Black, shape = RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 10.dp)) {
+    Column(
+        modifier = Modifier.background(color = Color.Black, shape = RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 10.dp)
+    ) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Image(
                 imageVector = forecastImage,
@@ -502,10 +571,13 @@ fun ScrollableForecast(forecast: List<WeatherForecastModel>, modifier: Modifier 
                     val lowTempLabel = if (is7Day) {
                         current.lowTemperature.toString()
                     } else ""
-                    val dayLabel = if(index == 0 && !is7Day){
-                            "Now"
+                    val dayLabel = if (index == 0 && !is7Day) {
+                        "Now"
                     } else current.dateTime
-                    val modifier = modifier.fillMaxHeight().then(if(is7Day) Modifier.border(width = 1.dp, shape = CircleShape, color = colors.lightGrey).padding(10.dp) else Modifier)
+                    val modifier = modifier.fillMaxHeight().then(
+                        if (is7Day) Modifier.border(width = 1.dp, shape = CircleShape, color = colors.lightGrey)
+                            .padding(10.dp) else Modifier
+                    )
                     Column(
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -536,7 +608,7 @@ fun ScrollableForecast(forecast: List<WeatherForecastModel>, modifier: Modifier 
                         )
                         if (is7Day) {
                             Text(
-                                text = if(index == 0) "Today" else current.dayString,
+                                text = if (index == 0) "Today" else current.dayString,
                                 style = typography.screenTitle,
                                 color = colors.white
                             )
@@ -576,7 +648,7 @@ fun TopSection(
         }${temperatureUnit}"
 
     val highLow = "High $highTempLabel · Low $lowTempLabel"
-    val isDay = if(weather.currentWeather.isDay == 1) true else false
+    val isDay = if (weather.currentWeather.isDay == 1) true else false
     Column(
         modifier = modifier.fillMaxWidth().padding(dimens.spacing4),
         verticalArrangement = Arrangement.spacedBy(dimens.spacing1),
