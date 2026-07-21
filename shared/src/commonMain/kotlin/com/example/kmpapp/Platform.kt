@@ -1,9 +1,15 @@
 package com.example.kmpapp
 
-import androidx.compose.runtime.Composable
+import com.example.kmpapp.di.appModule
+import org.koin.core.context.startKoin
+import org.koin.core.module.Module
+import org.koin.dsl.KoinAppDeclaration
 
-interface Platform {
-    val name: String
+expect val platformModule: Module
+
+fun initKoin(config : KoinAppDeclaration) {
+    startKoin {
+        config?.invoke(this)
+        modules(appModule, platformModule)
+    }
 }
-
-expect fun getPlatform(): Platform

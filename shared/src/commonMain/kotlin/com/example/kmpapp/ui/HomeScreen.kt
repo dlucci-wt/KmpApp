@@ -71,14 +71,14 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
 
-    val permissionGranted = remember { mutableStateOf(false) }
+    var permissionGranted by remember { mutableStateOf<Boolean?>(null) }
     val locationServices: LocationService = koinInject()
-    locationServices.requestPermission {
-        permissionGranted.value = it
-    }
-
-    if (permissionGranted.value) {
-        PermissionGrantedHome(viewModel, locationServices)
+    RequestPermission { permissionGranted = it }
+    when(permissionGranted) {
+        null -> LoadingWeather()
+        true -> PermissionGrantedHome(viewModel, locationServices)
+        else -> null
+        //false ->
     }
 }
 

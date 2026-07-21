@@ -13,7 +13,6 @@ class KmpApplication : Application() {
         initKoin {
             androidContext(this@KmpApplication)
             androidLogger()
-            modules(appModule, androidModule)
         }
     }
 }

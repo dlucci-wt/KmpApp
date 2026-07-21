@@ -1,10 +1,7 @@
 package com.example.kmpapp
 
-import platform.UIKit.UIDevice
+import com.example.kmpapp.di.iosModule
+import org.koin.core.module.Module
 
-class IOSPlatform : Platform {
-    override val name: String =
-        UIDevice.currentDevice.systemName() + " " + UIDevice.currentDevice.systemVersion
-}
-
-actual fun getPlatform(): Platform = IOSPlatform()
+actual val platformModule: Module
+    get() = iosModule

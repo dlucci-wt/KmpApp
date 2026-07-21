@@ -23,16 +23,6 @@ import java.util.Locale
 @Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
 class AndroidLocationService(val context : Context) : LocationService {
 
-    @Composable
-    override fun requestPermission(onResult: (Boolean)-> Unit) {
-        val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestMultiplePermissions()) { permission ->
-            onResult(permission.values.all { it })
-        }
-        LaunchedEffect(Unit) {
-            launcher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-        }
-
-    }
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override suspend fun getCurrentLocation() : LocationInformation = withContext(Dispatchers.IO){
         val client = LocationServices.getFusedLocationProviderClient(context)
