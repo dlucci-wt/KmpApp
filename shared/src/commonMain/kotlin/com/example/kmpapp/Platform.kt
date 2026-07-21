@@ -7,7 +7,7 @@ import org.koin.dsl.KoinAppDeclaration
 
 expect val platformModule: Module
 
-fun initKoin(config : KoinAppDeclaration) {
+fun initKoin(config : KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
         modules(appModule, platformModule)

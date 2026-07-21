@@ -1,15 +1,12 @@
 [versions]
 agp                  = "9.1.1"
 kotlin               = "2.4.0"
-ksp                  = "2.3.2"
 ktor                 = "3.5.1"
 kotlinxSerialization = "1.11.0"
 kotlinxCoroutines    = "1.11.0"
 kotlinxDateTime = "0.8.0"
 koin                 = "4.2.2"
 kermit               = "2.1.0"
-room                 = "2.8.4"
-sqliteBundled        = "2.7.0"
 coreKtx              = "1.17.0"
 activityCompose      = "1.13.0"
 composeBom           = "2026.06.01"
@@ -29,6 +26,7 @@ ktor-client-darwin              = { module = "io.ktor:ktor-client-darwin",      
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-logging             = { module = "io.ktor:ktor-client-logging",             version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor"}
 
 # ── kotlinx ───────────────────────────────────────────────────────────────────
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
@@ -45,11 +43,6 @@ koin-androidx-compose    = { module = "io.insert-koin:koin-androidx-compose",   
 
 # ── Kermit ────────────────────────────────────────────────────────────────────
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
-
-# ── Room / SQLite ─────────────────────────────────────────────────────────────
-room-runtime   = { module = "androidx.room:room-runtime",     version.ref = "room" }
-room-compiler  = { module = "androidx.room:room-compiler",    version.ref = "room" }
-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqliteBundled" }
 
 # ── Navigation ────────────────────────────────────────────────────────────────
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
@@ -81,5 +74,3 @@ kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization",      v
 kotlinAndroid       = { id = "org.jetbrains.kotlin.android",                   version.ref = "kotlin" }
 composeCompiler     = { id = "org.jetbrains.kotlin.plugin.compose",            version.ref = "kotlin" }
 jetbrainsCompose    = { id = "org.jetbrains.compose",                          version.ref = "compose" }
-ksp                 = { id = "com.google.devtools.ksp",                        version.ref = "ksp" }
-room                = { id = "androidx.room",                                  version.ref = "room" }
