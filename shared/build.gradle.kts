@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -6,8 +7,6 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.kotlinCocoapods)
     alias(libs.plugins.kotlinSerialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.room)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.composeCompiler)
 }
@@ -33,6 +32,11 @@ kotlin {
             // dynamic (default) — required when embedding Compose Multiplatform
         }
     }
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+       browser()
+       binaries.executable()
+    }
 
     sourceSets {
         commonMain.dependencies {
@@ -51,9 +55,6 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             // Kermit
             implementation(libs.kermit)
-            // Room + bundled SQLite
-            implementation(libs.room.runtime)
-            implementation(libs.sqlite.bundled)
             // Compose Multiplatform
             implementation(compose.runtime)
             implementation(compose.foundation)
@@ -78,6 +79,11 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
+
+        wasmJsMain.dependencies {
+            implementation(libs.ktor.client.js)
+            implementation("org.jetbrains.kotlinx:kotlinx-browser:0.5.0")
+        }
     }
 }
 
@@ -91,14 +97,4 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-}
-
-room {
-    schemaDirectory("$projectDir/schemas")
-}
-
-dependencies {
-    add("kspAndroid",           libs.room.compiler)
-    add("kspIosArm64",          libs.room.compiler)
-    add("kspIosSimulatorArm64", libs.room.compiler)
 }
