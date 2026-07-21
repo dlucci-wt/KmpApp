@@ -1,5 +1,6 @@
 package com.example.kmpapp.di
 
+import com.example.kmpapp.networking.ReverseGeocoder
 import com.example.kmpapp.networking.WeatherRepository
 import com.example.kmpapp.viewmodel.WeatherViewModel
 import io.ktor.client.HttpClient
@@ -13,7 +14,7 @@ val appModule = module {
     single { createHttpClient() }
     single { WeatherRepository(get()) }
     viewModel { WeatherViewModel(get(), get()) }
-
+    single { ReverseGeocoder(get()) }
 }
 
 fun  createHttpClient() = HttpClient() {
