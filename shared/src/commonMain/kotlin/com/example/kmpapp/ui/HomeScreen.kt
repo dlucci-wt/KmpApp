@@ -55,16 +55,6 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 
-/**
- * WHAT'S LEFT:
- * -Fix styling on UV
- * -Redo Location to use expect/actual
- *   -Use it for ios and web
- * -Add a negative state
- * -Add iOS and web
- */
-
-
 @Composable
 fun HomeScreen(
     viewModel: WeatherViewModel = koinViewModel(),

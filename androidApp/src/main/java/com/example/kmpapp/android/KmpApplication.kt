@@ -1,9 +1,7 @@
 package com.example.kmpapp.android
 
 import android.app.Application
-import com.example.kmpapp.di.androidModule
-import com.example.kmpapp.di.appModule
-import com.example.kmpapp.di.initKoin
+import com.example.kmpapp.initKoin
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 
